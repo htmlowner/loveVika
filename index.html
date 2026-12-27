@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>27.12.2026 — Наш день</title>
+<link rel="icon" type="image/png" href="heart.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg-deep:   #160B0E;
+  --bg-second: #34141B;
+  --accent:    #5A2230;
+  --rose-muted:#8C4256;
+  --rose-soft: #C9919F;
+  --cream:     #F3E3E7;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+
+html,body{ background:var(--bg-deep); }
+body{
+  font-family:'Manrope',system-ui,-apple-system,sans-serif;
+  color:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #241016 0%, var(--bg-deep) 55%, #0E0608 100%)
+    fixed;
+  background-attachment:fixed;
+}
+body.locked{ overflow:hidden; }
+
+/* ============================================================
+   ЭКРАН 1 — ЗАМОК
+   ============================================================ */
+#lock{
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  background:radial-gradient(90% 70% at 50% 30%, #34141B 0%, var(--bg-deep) 70%);
+  transition:opacity .7s var(--ease-soft), transform .7s var(--ease-soft), visibility .7s;
+  opacity:1; visibility:visible;
+}
+#lock.hidden{ opacity:0; visibility:hidden; transform:scale(1.06); pointer-events:none; }
+.lock-inner{ width:100%; max-width:360px; display:flex; flex-direction:column; align-items:center; }
+.lock-eyebrow{
+  font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+  color:var(--rose-muted); font-weight:500; margin-bottom:14px;
+}
+.lock-title{
+  font-family:'Playfair Display',serif; font-weight:500;
+  font-size:clamp(28px, 8vw, 38px); color:var(--cream); text-align:center; line-height:1.15;
+}
+.slots{ display:flex; gap:14px; margin:34px 0 22px; transition:transform .35s var(--ease-soft); }
+.slots.shake{ animation:shake .5s var(--ease-soft); }
+@keyframes shake{
+  0%,100%{transform:translateX(0);} 15%{transform:translateX(-9px);}
+  30%{transform:translateX(8px);} 45%{transform:translateX(-6px);}
+  60%{transform:translateX(5px);} 75%{transform:translateX(-3px);}
+}
+.slot{ position:relative; width:42px; height:42px; display:flex; align-items:center; justify-content:center; }
+.slot svg{ width:100%; height:100%; overflow:visible; }
+.slot .heart-path{
+  fill:transparent; stroke:var(--rose-muted); stroke-width:1.6; stroke-linejoin:round;
+  transition:fill .3s var(--ease-soft), stroke .3s var(--ease-soft), transform .3s var(--ease);
+  transform-origin:center;
+}
+.slot.filled .heart-path{
+  fill:var(--rose-soft); stroke:var(--rose-soft); transform:scale(1.06);
+  filter:drop-shadow(0 0 8px rgba(201,145,159,.55));
+}
+.slot .digit{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif; font-size:19px; font-weight:500; color:var(--bg-deep);
+  opacity:0; transform:scale(.5); transition:opacity .25s var(--ease-soft), transform .3s var(--ease);
+  pointer-events:none; padding-bottom:3px;
+}
+.slot.filled .digit{ opacity:1; transform:scale(1); }
+.hint{
+  font-size:12.5px; line-height:1.6; color:var(--rose-muted);
+  text-align:center; max-width:280px; margin-bottom:30px;
+}
+.hint em{ color:var(--rose-soft); font-style:normal; font-weight:500; }
+.keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; width:100%; max-width:300px; }
+.key{
+  position:relative; overflow:hidden; aspect-ratio:1.42/1; border:none; border-radius:16px;
+  background:linear-gradient(160deg, var(--accent) 0%, #4A1C29 100%);
+  color:var(--cream); font-family:'Manrope',sans-serif; font-size:22px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .12s var(--ease-soft), background .25s var(--ease-soft), box-shadow .25s var(--ease-soft);
+  box-shadow:0 1px 0 rgba(243,227,231,.06) inset, 0 6px 18px rgba(0,0,0,.28);
+}
+.key:hover{ background:linear-gradient(160deg, #6A2939 0%, #5A2230 100%); }
+.key:active{ transform:scale(.94); background:linear-gradient(160deg, var(--rose-muted) 0%, #7A3648 100%); }
+.key.ghost{
+  background:transparent; box-shadow:none; color:var(--rose-muted);
+  font-size:14px; letter-spacing:.14em; text-transform:uppercase; font-weight:500;
+}
+.key.ghost:active{ transform:scale(.9); color:var(--rose-soft); }
+.ripple{
+  position:absolute; border-radius:50%; background:rgba(243,227,231,.28);
+  transform:scale(0); opacity:.7; pointer-events:none;
+  animation:ripple .55s var(--ease-soft) forwards;
+}
+@keyframes ripple{ to{ transform:scale(3); opacity:0; } }
+.lock-error{
+  font-size:12px; letter-spacing:.1em; color:var(--rose-muted);
+  margin-top:18px; height:16px; opacity:0; transition:opacity .3s var(--ease-soft);
+}
+.lock-error.show{ opacity:1; }
+
+/* ============================================================
+   КОНТЕНТ
+   ============================================================ */
+#content{ position:relative; opacity:0; transition:opacity .9s var(--ease-soft) .2s; }
+#content.revealed{ opacity:1; }
+
+/* ============================================================
+   СЕКЦИЯ 1 — СЕРДЦЕ ПО ЦЕНТРУ
+   ============================================================ */
+.hero{
+  min-height:100dvh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  position:relative; text-align:center;
+  background:transparent;
+}
+.heart-wrap{ width:min(58vw, 240px); margin-bottom:34px; }
+.heart-svg{ width:100%; height:auto; overflow:visible; }
+.heart-outline{
+  fill:none; stroke:var(--rose-soft); stroke-width:1.6;
+  stroke-linejoin:round; stroke-linecap:round;
+  stroke-dasharray:1000; stroke-dashoffset:1000;
+  filter:drop-shadow(0 0 10px rgba(140,66,86,.5));
+}
+.heart-fill{ fill:url(#heartGradient); opacity:0; transform-origin:center; }
+.hero.play .heart-outline{ animation:drawHeart 2.1s var(--ease-soft) forwards; }
+@keyframes drawHeart{ to{ stroke-dashoffset:0; } }
+.hero.play .heart-fill{
+  animation:fillHeart 1.2s var(--ease-soft) 1.9s forwards,
+            heartbeat 1.8s var(--ease-soft) 2.9s infinite;
+}
+@keyframes fillHeart{ to{ opacity:.92; } }
+@keyframes heartbeat{
+  0%,100%{ transform:scale(1); } 12%{ transform:scale(1.055); }
+  24%{ transform:scale(1); } 36%{ transform:scale(1.04); } 48%{ transform:scale(1); }
+}
+.hero-date{
+  font-family:'Playfair Display',serif; font-size:clamp(20px, 5.4vw, 26px);
+  font-weight:500; color:var(--cream); margin-bottom:10px; opacity:0;
+}
+.hero-sub{
+  font-size:13px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--rose-muted); font-weight:500; opacity:0;
+}
+.hero.play .hero-date{ animation:fadeUp .9s var(--ease-soft) 2.4s forwards; }
+.hero.play .hero-sub{ animation:fadeUp .9s var(--ease-soft) 2.7s forwards; }
+@keyframes fadeUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
+.counters{ display:flex; gap:34px; margin-top:34px; opacity:0; }
+.hero.play .counters{ animation:fadeUp .9s var(--ease-soft) 3s forwards; }
+.counter{ text-align:center; }
+.counter-num{
+  font-family:'Playfair Display',serif; font-size:30px; font-weight:500;
+  color:var(--rose-soft); line-height:1; font-variant-numeric:tabular-nums;
+}
+.counter-label{
+  font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--rose-muted); margin-top:8px; font-weight:500;
+}
+.scroll-cue{
+  position:absolute; bottom:max(28px, env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  opacity:0; pointer-events:none;
+}
+.hero.play .scroll-cue{ animation:fadeUp .9s var(--ease-soft) 3.6s forwards; }
+.scroll-cue span{
+  font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+  color:var(--rose-muted); font-weight:500;
+}
+.scroll-arrow{
+  width:18px; height:18px;
+  border-right:1.4px solid var(--rose-muted); border-bottom:1.4px solid var(--rose-muted);
+  transform:rotate(45deg); animation:bounceArrow 1.8s var(--ease-soft) infinite;
+}
+@keyframes bounceArrow{
+  0%,100%{ transform:rotate(45deg) translate(0,0); opacity:.5; }
+  50%{ transform:rotate(45deg) translate(5px,5px); opacity:1; }
+}
+
+/* ============================================================
+   СЕКЦИЯ 2 — «КАК ЭТО БЫЛО» (9 карточек)
+   ============================================================ */
+.story{
+  background:transparent;
+  padding:72px 0 96px;
+  position:relative;
+}
+.story-inner{
+  max-width:1000px;
+  margin:0 auto;
+  padding:0 20px;
+  transform:translateY(70px);
+  opacity:0;
+  transition:transform 1s var(--ease-soft), opacity 1s var(--ease-soft);
+}
+.story.in-view .story-inner{ transform:translateY(0); opacity:1; }
+.story-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(26px, 5vw, 36px);
+  font-weight:500;
+  color:var(--cream);
+  text-align:center;
+  margin-bottom:8px;
+  letter-spacing:.01em;
+}
+.story-sub{
+  font-size:11px; letter-spacing:.24em; text-transform:uppercase;
+  color:var(--rose-muted); text-align:center; font-weight:500;
+  margin-bottom:44px;
+}
+
+/* Сетка 9 карточек */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:18px;
+  align-items:start;
+}
+
+/* Карточка */
+.card{
+  background:#FBF6F7;
+  border-radius:6px;
+  padding:10px 10px 0;
+  box-shadow:0 14px 34px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.28);
+  transform:translateY(30px) rotate(var(--rot, 0deg));
+  opacity:0;
+  transition:transform .7s var(--ease-soft), opacity .9s var(--ease-soft), box-shadow .3s var(--ease-soft);
+  will-change:transform, opacity;
+}
+.story.in-view .card{
+  transform:translateY(0) rotate(var(--rot, 0deg));
+  opacity:1;
+}
+.card:hover{
+  transform:translateY(-5px) rotate(0deg) !important;
+  box-shadow:0 20px 44px rgba(0,0,0,.5), 0 5px 12px rgba(0,0,0,.3);
+  z-index:5;
+  position:relative;
+}
+
+/* Внутренняя «фотография» */
+.card-photo{
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:3px;
+  overflow:hidden;
+  position:relative;
+  background:linear-gradient(160deg,#5A2230 0%,#34141B 55%,#160B0E 100%);
+}
+.card-photo img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* Разные градиенты для разнообразия (когда фото нет) */
+.card:nth-child(1) .card-photo{ background:linear-gradient(160deg,#5A2230 0%,#34141B 60%,#160B0E 100%); }
+.card:nth-child(2) .card-photo{ background:linear-gradient(150deg,#8C4256 0%,#5A2230 55%,#34141B 100%); }
+.card:nth-child(3) .card-photo{ background:linear-gradient(170deg,#C9919F 0%,#8C4256 60%,#5A2230 100%); }
+.card:nth-child(4) .card-photo{ background:linear-gradient(140deg,#34141B 0%,#8C4256 100%); }
+.card:nth-child(5) .card-photo{ background:linear-gradient(200deg,#5A2230 0%,#C9919F 120%); }
+.card:nth-child(6) .card-photo{ background:linear-gradient(120deg,#160B0E 0%,#5A2230 70%,#8C4256 100%); }
+.card:nth-child(7) .card-photo{ background:linear-gradient(180deg,#8C4256 0%,#160B0E 100%); }
+.card:nth-child(8) .card-photo{ background:linear-gradient(160deg,#C9919F 0%,#34141B 90%); }
+.card:nth-child(9) .card-photo{ background:linear-gradient(130deg,#5A2230 0%,#8C4256 60%,#C9919F 100%); }
+
+.card-caption{
+  padding:12px 6px 14px;
+  text-align:center;
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:12.5px;
+  color:var(--accent);
+  letter-spacing:.02em;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ============================================================
+   СЕКЦИЯ 3 — ПРИЗНАНИЕ В ЛЮБВИ
+   ============================================================ */
+.confession{
+  background:transparent;
+  padding:24px 0 96px;
+}
+.confession-inner{
+  max-width:760px;
+  margin:0 auto;
+  padding:0 20px;
+  transform:translateY(50px);
+  opacity:0;
+  transition:transform 1s var(--ease-soft), opacity 1s var(--ease-soft);
+}
+.confession.in-view .confession-inner{ transform:translateY(0); opacity:1; }
+
+.confession-card{
+  background:linear-gradient(160deg, rgba(90,34,48,.55) 0%, rgba(52,20,27,.75) 100%);
+  border:1px solid rgba(201,145,159,.22);
+  border-radius:18px;
+  padding:44px 34px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+.confession-eyebrow{
+  font-size:11px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--rose-soft);
+  font-weight:500;
+  margin-bottom:18px;
+}
+.confession-text{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(15px, 2.2vw, 18px);
+  line-height:1.75;
+  color:var(--cream);
+  opacity:.92;
+  max-width:620px;
+  margin:0 auto;
+}
+.confession-sign{
+  margin-top:26px;
+  font-size:12px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--rose-muted);
+  font-weight:500;
+}
+
+/* ============================================================
+   МОБИЛЬНАЯ ВЕРСИЯ
+   ============================================================ */
+@media (max-width:720px){
+  .story{ padding:44px 0 56px; }
+  .story-inner{ padding:0 14px; }
+  .story-sub{ margin-bottom:24px; }
+  .story-title{ margin-bottom:4px; }
+
+  .cards-grid{
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+  }
+  .card{ padding:6px 6px 0; }
+  .card-caption{
+    font-size:9.5px;
+    padding:7px 2px 9px;
+    letter-spacing:.01em;
+  }
+
+  .card{ transform:translateY(18px) rotate(0deg); }
+  .story.in-view .card{ transform:translateY(0) rotate(0deg); }
+
+  .confession{ padding:8px 0 64px; }
+  .confession-inner{ padding:0 14px; }
+  .confession-card{ padding:32px 20px; border-radius:14px; }
+  .confession-text{ line-height:1.7; }
+}
+
+@media (max-width:480px){
+  .keypad{ gap:10px; max-width:270px; }
+  .key{ font-size:20px; }
+  .counters{ gap:26px; }
+  .counter-num{ font-size:26px; }
+}
+@media (max-width:360px){
+  .slots{ gap:10px; }
+  .slot{ width:36px; height:36px; }
+  .keypad{ max-width:250px; }
+  .cards-grid{ gap:8px; }
+  .card-caption{ font-size:9px; }
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ============================================================
+     ЭКРАН 1 — ЗАМОК
+     ============================================================ -->
+<div id="lock" aria-label="Введите код">
+  <div class="lock-inner">
+    <div class="lock-eyebrow">Наш маленький секрет</div>
+    <h1 class="lock-title">Введите код</h1>
+
+    <div class="slots" id="slots">
+      <div class="slot" data-index="0">
+        <svg viewBox="0 0 32 30"><path class="heart-path" d="M16 28C16 28 2 19.5 2 10.5C2 5.8 5.8 2 10.5 2C13 2 15 3.3 16 5.2C17 3.3 19 2 21.5 2C26.2 2 30 5.8 30 10.5C30 19.5 16 28 16 28Z"/></svg>
+        <span class="digit"></span>
+      </div>
+      <div class="slot" data-index="1">
+        <svg viewBox="0 0 32 30"><path class="heart-path" d="M16 28C16 28 2 19.5 2 10.5C2 5.8 5.8 2 10.5 2C13 2 15 3.3 16 5.2C17 3.3 19 2 21.5 2C26.2 2 30 5.8 30 10.5C30 19.5 16 28 16 28Z"/></svg>
+        <span class="digit"></span>
+      </div>
+      <div class="slot" data-index="2">
+        <svg viewBox="0 0 32 30"><path class="heart-path" d="M16 28C16 28 2 19.5 2 10.5C2 5.8 5.8 2 10.5 2C13 2 15 3.3 16 5.2C17 3.3 19 2 21.5 2C26.2 2 30 5.8 30 10.5C30 19.5 16 28 16 28Z"/></svg>
+        <span class="digit"></span>
+      </div>
+      <div class="slot" data-index="3">
+        <svg viewBox="0 0 32 30"><path class="heart-path" d="M16 28C16 28 2 19.5 2 10.5C2 5.8 5.8 2 10.5 2C13 2 15 3.3 16 5.2C17 3.3 19 2 21.5 2C26.2 2 30 5.8 30 10.5C30 19.5 16 28 16 28Z"/></svg>
+        <span class="digit"></span>
+      </div>
+    </div>
+
+    <p class="hint">Подсказка: день, когда ты наконец сказала мне <em>«ДА»</em></p>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <button class="key ghost" data-key="clear">Сброс</button>
+      <button class="key" data-key="0">0</button>
+      <button class="key ghost" data-key="del">⌫</button>
+    </div>
+
+    <div class="lock-error" id="lockError">Неверный код. Попробуй ещё раз ♥</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     КОНТЕНТ
+     ============================================================ -->
+<main id="content">
+
+  <!-- СЕКЦИЯ 1 — СЕРДЦЕ -->
+  <section class="hero" id="hero">
+    <div class="heart-wrap">
+      <svg class="heart-svg" viewBox="0 0 200 180">
+        <defs>
+          <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8C4256"/>
+            <stop offset="100%" stop-color="#C9919F"/>
+          </linearGradient>
+        </defs>
+        <path class="heart-outline" d="M100 170 C100 170 15 118 15 62 C15 34 38 12 64 12 C82 12 95 24 100 40 C105 24 118 12 136 12 C162 12 185 34 185 62 C185 118 100 170 100 170 Z"/>
+        <path class="heart-fill" d="M100 170 C100 170 15 118 15 62 C15 34 38 12 64 12 C82 12 95 24 100 40 C105 24 118 12 136 12 C162 12 185 34 185 62 C185 118 100 170 100 170 Z"/>
+      </svg>
+    </div>
+
+    <div class="hero-date">27.12.2026 — наш день</div>
+    <div class="hero-sub" id="togetherLabel">Вместе уже 2 года 1 месяц</div>
+
+    <div class="counters">
+      <div class="counter">
+        <div class="counter-num" id="daysCount">0</div>
+        <div class="counter-label">дней</div>
+      </div>
+      <div class="counter">
+        <div class="counter-num" id="monthsCount">0</div>
+        <div class="counter-label">месяцев</div>
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      <span>Листай вниз</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- СЕКЦИЯ 2 — «КАК ЭТО БЫЛО» (9 карточек) -->
+  <section class="story" id="story">
+    <div class="story-inner">
+      <h2 class="story-title">Как это было</h2>
+      <p class="story-sub">Наша история в кадрах</p>
+
+      <div class="cards-grid">
+
+        <!-- 1 -->
+        <div class="card" style="--rot:-1.4deg;">
+          <div class="card-photo">
+            <img src="1.png" alt="мы в начале" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">мы в начале</div>
+        </div>
+
+        <!-- 2 -->
+        <div class="card" style="--rot:1.2deg;">
+          <div class="card-photo">
+            <img src="2.png" alt="наши первые пол года" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">наши первые пол года</div>
+        </div>
+
+        <!-- 3 -->
+        <div class="card" style="--rot:-1.2deg;">
+          <div class="card-photo">
+            <img src="3.png" alt="первый отпуск" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">первый отпуск</div>
+        </div>
+
+        <!-- 4 -->
+        <div class="card" style="--rot:1.4deg;">
+          <div class="card-photo">
+            <img src="4.png" alt="годовщина" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">годовщина</div>
+        </div>
+
+        <!-- 5 -->
+        <div class="card" style="--rot:-1.6deg;">
+          <div class="card-photo">
+            <img src="5.png" alt="моя любимая фотка" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">моя любимая фотка</div>
+        </div>
+
+        <!-- 6 -->
+        <div class="card" style="--rot:1.2deg;">
+          <div class="card-photo">
+            <img src="6.png" alt="уставшая буся(" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">уставшая буся(</div>
+        </div>
+
+        <!-- 7 -->
+        <div class="card" style="--rot:-1.2deg;">
+          <div class="card-photo">
+            <img src="7.png" alt="рабочий вайб" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">рабочий вайб</div>
+        </div>
+
+        <!-- 8 -->
+        <div class="card" style="--rot:1.4deg;">
+          <div class="card-photo">
+            <img src="8.png" alt="покатушки" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">покатушки</div>
+        </div>
+
+        <!-- 9 -->
+        <div class="card" style="--rot:-1.4deg;">
+          <div class="card-photo">
+            <img src="9.png" alt="наши целовашки" onerror="this.style.display='none';">
+          </div>
+          <div class="card-caption">наши целовашки</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- СЕКЦИЯ 3 — ПРИЗНАНИЕ В ЛЮБВИ -->
+  <section class="confession" id="confession">
+    <div class="confession-inner">
+      <div class="confession-card">
+        <div class="confession-eyebrow">От меня — тебе</div>
+        <p class="confession-text">
+          Любимая, с каждым днём я всё сильнее убеждаюсь, что 27 ноября 2024 года — это лучший день в моей жизни. Ты пришла в неё тихо и уверенно, как будто всегда там была, и с тех пор всё стало на свои места. Я люблю в тебе всё: твой смех, когда ты уставшая ворчишь, твои глаза, когда ты смотришь на меня, твою заботу, которая чувствуется даже в мелочах, и то, как ты умеешь сделать обычный день особенным. Спасибо тебе за каждое утро, за каждый вечер, за терпение, за поддержку и за то, что ты рядом — в радости и в тишине. Я хочу просыпаться с тобой, собирать с тобой наши маленькие приключения, ездить в отпуска, смеяться над глупостями и однажды состариться вместе, всё так же держась за руки. Ты — моё самое большое счастье, и я обещаю беречь тебя и нашу любовь каждый день. С нашим праздником, родная. Я люблю тебя больше, чем могу сказать словами.
+        </p>
+        <div class="confession-sign">— твой навсегда</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const CORRECT_CODE = '2711';
+
+  const DATE_START = new Date(2024, 10, 27); // 27.11.2024
+  const DATE_NOW   = new Date(2026, 11, 27); // 27.12.2026
+
+  const lock = document.getElementById('lock');
+  const content = document.getElementById('content');
+  const hero = document.getElementById('hero');
+  const story = document.getElementById('story');
+  const confession = document.getElementById('confession');
+  const slots = Array.from(document.querySelectorAll('.slot'));
+  const slotsWrap = document.getElementById('slots');
+  const keypad = document.getElementById('keypad');
+  const lockError = document.getElementById('lockError');
+  const daysCount = document.getElementById('daysCount');
+  const monthsCount = document.getElementById('monthsCount');
+  const togetherLabel = document.getElementById('togetherLabel');
+
+  let input = '';
+  let locked = false;
+  let unlocked = false;
+
+  /* ---------- Расчёт «сколько вместе» ---------- */
+  function calcTogether(){
+    const msPerDay = 24 * 60 * 60 * 1000;
+    const days = Math.round((DATE_NOW - DATE_START) / msPerDay);
+
+    let years = DATE_NOW.getFullYear() - DATE_START.getFullYear();
+    let months = DATE_NOW.getMonth() - DATE_START.getMonth();
+    let daysRemainder = DATE_NOW.getDate() - DATE_START.getDate();
+
+    if (daysRemainder < 0){
+      months -= 1;
+      const prevMonth = new Date(DATE_NOW.getFullYear(), DATE_NOW.getMonth(), 0);
+      daysRemainder += prevMonth.getDate();
+    }
+    if (months < 0){
+      years -= 1;
+      months += 12;
+    }
+    const totalMonths = years * 12 + months;
+
+    return { days, years, months, daysRemainder, totalMonths };
+  }
+
+  function plural(n, one, few, many){
+    const n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
+
+  function updateTogetherLabel(){
+    const t = calcTogether();
+    const yTxt = t.years > 0 ? t.years + ' ' + plural(t.years, 'год', 'года', 'лет') : '';
+    const mTxt = t.months > 0 ? t.months + ' ' + plural(t.months, 'месяц', 'месяца', 'месяцев') : '';
+    const dTxt = t.daysRemainder > 0 ? t.daysRemainder + ' ' + plural(t.daysRemainder, 'день', 'дня', 'дней') : '';
+    const parts = [yTxt, mTxt, dTxt].filter(Boolean).join(' ');
+    togetherLabel.textContent = 'Вместе уже ' + parts;
+  }
+
+  /* ---------- Ripple ---------- */
+  function createRipple(btn, event){
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+
+    let x, y;
+    if (event && event.touches && event.touches[0]){
+      x = event.touches[0].clientX - rect.left;
+      y = event.touches[0].clientY - rect.top;
+    } else if (event && event.clientX){
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+    } else {
+      x = rect.width / 2; y = rect.height / 2;
+    }
+    ripple.style.left = (x - size/2) + 'px';
+    ripple.style.top  = (y - size/2) + 'px';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  }
+
+  /* ---------- Слоты ---------- */
+  function renderSlots(){
+    slots.forEach((slot, i) => {
+      const digitEl = slot.querySelector('.digit');
+      if (i < input.length){
+        slot.classList.add('filled');
+        digitEl.textContent = input[i];
+      } else {
+        slot.classList.remove('filled');
+        digitEl.textContent = '';
+      }
+    });
+  }
+
+  /* ---------- Ошибка ---------- */
+  function showError(){
+    lockError.classList.add('show');
+    slotsWrap.classList.add('shake');
+    if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+    setTimeout(() => slotsWrap.classList.remove('shake'), 550);
+    setTimeout(() => lockError.classList.remove('show'), 2200);
+    input = '';
+    renderSlots();
+  }
+
+  /* ---------- Успех ---------- */
+  function unlock(){
+    locked = true;
+    unlocked = true;
+    if (navigator.vibrate) navigator.vibrate(80);
+
+    lock.classList.add('hidden');
+    document.body.classList.remove('locked');
+    content.classList.add('revealed');
+
+    setTimeout(() => {
+      hero.classList.add('play');
+      animateCounters();
+    }, 350);
+  }
+
+  /* ---------- Ввод ---------- */
+  function pressKey(key){
+    if (locked) return;
+    if (key === 'del'){ input = input.slice(0, -1); renderSlots(); return; }
+    if (key === 'clear'){ input = ''; renderSlots(); return; }
+    if (!/^\d$/.test(key)) return;
+    if (input.length >= 4) return;
+
+    input += key;
+    renderSlots();
+
+    if (input.length === 4){
+      setTimeout(() => {
+        if (input === CORRECT_CODE) unlock();
+        else showError();
+      }, 220);
+    }
+  }
+
+  keypad.addEventListener('click', (e) => {
+    const btn = e.target.closest('.key');
+    if (!btn) return;
+    createRipple(btn, e);
+    pressKey(btn.dataset.key);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (unlocked || locked) return;
+    if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+    else if (e.key === 'Backspace') pressKey('del');
+    else if (e.key === 'Escape') pressKey('clear');
+  });
+
+  /* ---------- Счётчики ---------- */
+  function animateCounters(){
+    const t = calcTogether();
+    animateNumber(daysCount, t.days, 1400);
+    animateNumber(monthsCount, t.totalMonths, 1400);
+  }
+  function animateNumber(el, target, duration){
+    const startTime = performance.now();
+    function step(now){
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = target.toLocaleString('ru-RU');
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- Появление блоков при скролле ---------- */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  observer.observe(story);
+  observer.observe(confession);
+
+  /* ---------- Старт ---------- */
+  renderSlots();
+  updateTogetherLabel();
+
+})();
+</script>
+</body>
+</html>
